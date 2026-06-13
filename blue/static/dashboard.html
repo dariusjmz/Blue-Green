@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kegovc-Mart | Tu tienda en línea</title>
+    <meta name="description"
+        content="Kegovc-Mart - Encuentra todo lo que necesites para tu hogar. Tienda en línea con los mejores productos.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        dark: '#0f0a2a',
+                        darker: '#0a0620',
+                        card: '#1a1545',
+                        accent: '#818cf8',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body class="min-h-screen">
+
+    <nav class="bg-sky-400 border-b border-sky-900/50 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <h1 class="text-xl font-bold text-white cursor-pointer" onclick="showView('catalogo')">
+                Kegovc-Mart
+            </h1>
+            <div class="flex items-center gap-4 text-sm">
+                <a href="#" class="nav-link text-neutral-100 hover:text-sky-200 py-1 transition"
+                    onclick="showView('catalogo')" data-view="catalogo">Catálogo</a>
+                <a href="#" class="nav-link text-neutral-100 hover:text-sky-200 py-1 transition relative"
+                    onclick="showView('carrito')" data-view="carrito">
+                    Carrito
+                    <span id="cart-count" class="cart-badge hidden">0</span>
+                </a>
+                <div id="nav-guest" class="flex items-center gap-3">
+                    <a href="#" class="text-neutral-100 hover:text-sky-200 transition"
+                        onclick="showView('login')">Iniciar Sesión</a>
+                </div>
+                <div id="nav-user" class="flex items-center gap-3 hidden">
+                    <span id="nav-username" class="text-neutral-100 text-xs"></span>
+                    <a href="#" id="nav-admin-link" class="text-yellow-400 hover:text-yellow-300 transition hidden"
+                        onclick="showView('admin')">Admin</a>
+                    <a href="#" class="text-red-400 hover:text-red-300 transition" onclick="logout()">Salir</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-6">
+
+        <section id="view-catalogo" class="view-section">
+            <h2 class="text-2xl font-bold text-blue-500 mb-6">Catálogo de Productos</h2>
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            </div>
+            <p id="no-products" class="text-gray-500 text-center py-10 hidden">No hay productos disponibles.</p>
+        </section>
+
+        <section id="view-carrito" class="view-section hidden">
+            <h2 class="text-2xl font-bold text-blue-500 mb-6">Tu Carrito</h2>
+            <div id="cart-items" class="space-y-3">
+            </div>
+            <p id="cart-empty" class="text-gray-500 text-center py-10 hidden">Tu carrito está vacío.</p>
+            <div id="cart-summary" class="mt-6 bg-sky-500 rounded-xl p-5 border border-sky-500/30 hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-200">Total:</span>
+                    <span id="cart-total" class="text-2xl font-bold text-blue-200">$0.00</span>
+                </div>
+                <button onclick="showView('checkout')"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg transition font-medium">
+                    Proceder al Checkout
+                </button>
+            </div>
+        </section>
+
+        <section id="view-checkout" class="view-section hidden">
+            <h2 class="text-2xl font-bold text-blue-500 mb-6">Checkout</h2>
+            <div id="checkout-login-msg" class="bg-sky-400 rounded-xl p-6 border border-sky-400/30 text-center hidden">
+                <p class="text-gray-200 mb-3">Debes iniciar sesión para completar tu compra.</p>
+                <button onclick="showView('login')"
+                    class="bg-blue-500 hover:bg-blue-600 text-neutral-100 px-6 py-2 rounded-lg transition">Iniciar
+                    Sesión</button>
+            </div>
+            <div id="checkout-form-container" class="bg-sky-400 rounded-xl p-6 border border-sky-400/30">
+                <h3 class="text-lg font-semibold text-white mb-4">Dirección de Envío</h3>
+                <input id="checkout-address" type="text"
+                    placeholder="Ej: C. Nueva Escocia 1885, Providencia 5a Secc., 44638 Guadalajara, Jal."
+                    class="w-full bg-darker border border-sky-500/30 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-400 mb-4 focus:outline-none focus:border-indigo-500">
+                <h3 class="text-lg font-semibold text-white mb-3">Resumen del pedido</h3>
+                <div id="checkout-items" class="space-y-2 mb-4 text-sm">
+                </div>
+                <div class="flex justify-between items-center border-t border-sky-500/30 pt-3 mb-4">
+                    <span class="text-neutral-100 font-medium">Total:</span>
+                    <span id="checkout-total" class="text-xl font-bold text-blue-200">$0.00</span>
+                </div>
+                <button onclick="placeOrder()" id="btn-place-order"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-lg transition font-medium">
+                    Confirmar Orden
+                </button>
+                <p id="checkout-error" class="text-red-400 text-sm mt-2 hidden"></p>
+            </div>
+        </section>
+
+        <section id="view-login" class="view-section hidden">
+            <div class="max-w-md mx-auto">
+                <div class="flex mb-6 bg-blue-900 rounded-xl overflow-hidden border border-indigo-900/30">
+                    <button id="tab-login" onclick="switchAuthTab('login')"
+                        class="flex-1 py-3 text-sm font-medium text-indigo-300 bg-indigo-600/20 transition">Iniciar
+                        Sesión</button>
+                    <button id="tab-register" onclick="switchAuthTab('register')"
+                        class="flex-1 py-3 text-sm font-medium text-gray-500 hover:text-gray-300 transition">Crear
+                        Cuenta</button>
+                </div>
+
+                <div id="form-login" class="bg-sky-400 rounded-xl p-6 border border-indigo-900/30">
+                    <h2 class="text-xl font-bold text-white mb-5">Iniciar Sesión</h2>
+                    <input id="login-email" type="email" placeholder="Correo electrónico"
+                        class="w-full bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 mb-3 focus:outline-none focus:border-indigo-500">
+                    <input id="login-password" type="password" placeholder="Contraseña"
+                        class="w-full bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 mb-4 focus:outline-none focus:border-indigo-500">
+                    <button onclick="doLogin()"
+                        class="w-full bg-blue-700 hover:bg-blue-900 text-white py-2.5 rounded-lg transition font-medium">Entrar</button>
+                    <p id="login-error" class="text-red-400 text-sm mt-2 hidden"></p>
+                </div>
+
+                <div id="form-register" class="bg-sky-400 rounded-xl p-6 border border-indigo-900/30 hidden">
+                    <h2 class="text-xl font-bold text-white mb-5">Crear Cuenta</h2>
+                    <input id="reg-name" type="text" placeholder="Nombre completo"
+                        class="w-full bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 mb-3 focus:outline-none focus:border-indigo-500">
+                    <input id="reg-email" type="email" placeholder="Correo electrónico (ej: correo@correo.com)"
+                        class="w-full bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 mb-3 focus:outline-none focus:border-indigo-500">
+                    <input id="reg-phone" type="text" placeholder="Teléfono (10 dígitos)"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" maxlength="10"
+                        class="w-full bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 mb-3 focus:outline-none focus:border-indigo-500">
+                    <input id="reg-password" type="password" placeholder="Contraseña"
+                        class="w-full bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 mb-4 focus:outline-none focus:border-indigo-500">
+                    <button onclick="doRegister()"
+                        class="w-full bg-blue-700 hover:bg-blue-900 text-white py-2.5 rounded-lg transition font-medium">Registrarse</button>
+                    <p id="register-error" class="text-red-400 text-sm mt-2 hidden"></p>
+                    <p id="register-success" class="text-green-400 text-sm mt-2 hidden"></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-admin" class="view-section hidden">
+            <h2 class="text-2xl font-bold text-yellow-500 mb-6">Back Office</h2>
+
+            <div class="flex flex-wrap gap-2 mb-6">
+                <button onclick="switchAdminTab('crear-producto')"
+                    class="admin-tab bg-sky-400 border border-sky-900/30 px-4 py-2 rounded-lg text-sm text-white hover:text-blue-400 transition">Crear
+                    Producto</button>
+                <button onclick="switchAdminTab('listar-usuarios')"
+                    class="admin-tab bg-sky-400 border border-sky-900/30 px-4 py-2 rounded-lg text-sm text-white hover:text-blue-400 transition">Usuarios</button>
+                <button onclick="switchAdminTab('listar-ordenes')"
+                    class="admin-tab bg-sky-400 border border-sky-900/30 px-4 py-2 rounded-lg text-sm text-white hover:text-blue-400 transition">Órdenes</button>
+                <button onclick="switchAdminTab('chat-soporte')"
+                    class="admin-tab bg-sky-400 border border-sky-900/30 px-4 py-2 rounded-lg text-sm text-white hover:text-blue-400 transition">Chat
+                    Soporte</button>
+            </div>
+
+            <div id="admin-crear-producto" class="admin-panel bg-sky-400 rounded-xl p-6 border border-sky-900/30">
+                <h3 class="text-lg font-semibold text-white mb-4">Nuevo Producto</h3>
+                <input id="prod-nombre" type="text" placeholder="Nombre del producto"
+                    class="w-full bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 mb-3 focus:outline-none focus:border-indigo-500">
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <input id="prod-precio" type="number" step="0.01" placeholder="Precio"
+                        class="bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-indigo-500">
+                    <input id="prod-stock" type="number" placeholder="Stock"
+                        class="bg-darker border border-indigo-900/50 rounded-lg px-4 py-2.5 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-indigo-500">
+                </div>
+                <label
+                    class="file-input-label block bg-indigo-600/20 border border-indigo-900/50 rounded-lg px-4 py-2.5 text-center text-gray-200 text-sm mb-1">
+                    Subir Imagen
+                    <input id="prod-imagen" type="file" accept="image/*" class="hidden"
+                        onchange="updateFileLabel(this)">
+                </label>
+                <p id="file-name" class="text-gray-500 text-xs mb-4 text-center">Ningún archivo seleccionado</p>
+                <button onclick="createProduct()"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white py-2.5 rounded-lg transition font-medium">Crear
+                    Producto</button>
+                <p id="prod-error" class="text-red-400 text-sm mt-2 hidden"></p>
+                <p id="prod-success" class="text-green-400 text-sm mt-2 hidden"></p>
+            </div>
+
+            <div id="admin-listar-usuarios" class="admin-panel hidden">
+                <div class="bg-sky-400 rounded-xl border border-sky-900/30 overflow-hidden">
+                    <div class="bg-blue-800 p-4 border-b border-indigo-900/30">
+                        <h3 class="text-lg font-semibold text-white">Usuarios Registrados</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Email</th>
+                                    <th>Teléfono</th>
+                                    <th>Admin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-listar-ordenes" class="admin-panel hidden">
+                <div class="bg-sky-400 rounded-xl border border-indigo-900/30 overflow-hidden">
+                    <div class="bg-blue-800 p-4 border-b border-indigo-900/30">
+                        <h3 class="text-lg font-semibold text-white">Todas las Órdenes</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Folio</th>
+                                    <th>Cliente</th>
+                                    <th>Dirección</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orders-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="admin-chat-soporte" class="admin-panel hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-sky-400 rounded-xl border border-indigo-900/30 p-4">
+                        <h3 class="text-sm font-semibold text-white mb-3">Usuarios en Soporte</h3>
+                        <div id="support-users-list" class="space-y-2">
+                            <p class="text-gray-500 text-xs">No hay solicitudes de soporte.</p>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 bg-sky-400 rounded-xl border border-indigo-900/30 p-4 flex flex-col">
+                        <h3 class="text-sm font-semibold text-white mb-3">Conversación <span id="admin-chat-target"
+                                class="text-gray-200"></span></h3>
+                        <div id="admin-chat-messages"
+                            class="flex-1 overflow-y-auto space-y-2 mb-3 min-h-[200px] max-h-[350px]">
+                            <p class="text-gray-500 text-xs text-center">Selecciona un usuario para ver la conversación.
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="admin-chat-input" type="text" placeholder="Escribe una respuesta..."
+                                class="flex-1 bg-darker border border-indigo-900/50 rounded-lg px-3 py-2 text-gray-200 text-sm placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                                onkeydown="if(event.key==='Enter')sendAdminReply()">
+                            <button onclick="sendAdminReply()"
+                                class="bg-blue-700 hover:bg-blue-900 text-white px-4 py-2 rounded-lg text-sm transition">Enviar</button>
+                            <button onclick="endSupport()"
+                                class="bg-red-600/80 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-sm transition"
+                                title="Finalizar soporte">✕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="chat-widget" class="hidden">
+        <div id="chat-box">
+            <div class="bg-blue-700 px-4 py-3 flex items-center justify-between">
+                <span class="text-white font-medium text-sm">💬 Chat de Soporte</span>
+                <button onclick="toggleChat()" class="text-white/70 hover:text-white text-lg">✕</button>
+            </div>
+            <div id="chat-messages"></div>
+            <div class="p-3 border-t border-indigo-900/30 flex gap-2">
+                <input id="chat-input" type="text" placeholder="Escribe un mensaje..."
+                    class="flex-1 bg-darker border border-indigo-900/50 rounded-lg px-3 py-2 text-gray-200 text-sm placeholder-gray-500 focus:outline-none focus:border-indigo-500"
+                    onkeydown="if(event.key==='Enter')sendChatMessage()">
+                <button onclick="sendChatMessage()"
+                    class="bg-blue-700 hover:bg-blue-900 text-white px-3 py-2 rounded-lg text-sm transition">Enviar</button>
+            </div>
+        </div>
+        <button class="hidden" id="chat-toggle-btn" onclick="toggleChat()">💬</button>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

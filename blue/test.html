@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chat Kegovc-Mart</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #messages {
+            border: 1px solid #ccc;
+            height: 200px;
+            overflow-y: scroll;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-container">
+        <h2>Iniciar Sesión</h2>
+        <input id="username" type="text" placeholder="Usuario / Email"><br><br>
+        <input id="password" type="password" placeholder="Contraseña"><br><br>
+        <button onclick="loginAndConnect()">Conectarse</button>
+        <p id="error-message" style="color: red;"></p>
+    </div>
+
+    <div id="chat-container" class="hidden">
+        <h2>Chat de Soporte</h2>
+        <div id="messages"></div>
+        <input id="message" type="text" placeholder="Escribe un mensaje...">
+        <button onclick="sendMessage()">Enviar</button>
+    </div>
+
+    <script>
+        let ws;
+
+        async function loginAndConnect() {
+            const usernameInput = document.getElementById("username").value;
+            const passwordInput = document.getElementById("password").value;
+            const errorMsg = document.getElementById("error-message");
+
+            const formData = new URLSearchParams();
+            formData.append("username", usernameInput);
+            formData.append("password", passwordInput);
+
+            try {
+                const response = await fetch("http://localhost:8000/usuarios/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error("Credenciales inválidas");
+                }
+
+                const data = await response.json();
+                const token = data.access_token;
+
+                connectWebSocket(token);
+
+            } catch (err) {
+                errorMsg.textContent = err.message;
+            }
+        }
+
+        function connectWebSocket(token) {
+            ws = new WebSocket(`ws://localhost:8000/ws/chat?token=${token}`);
+
+            ws.onopen = () => {
+                document.getElementById("login-container").classList.add("hidden");
+                document.getElementById("chat-container").classList.remove("hidden");
+                appendMessage("Sistema", "Conexión establecida con éxito.");
+            };
+
+            ws.onmessage = (event) => {
+                appendMessage("Asistente", event.data);
+            };
+
+            ws.onclose = (event) => {
+                appendMessage("Sistema", `Desconectado (Código: ${event.code})`);
+                if (event.code === 1008) {
+                    alert("Error de autenticación o sesión expirada.");
+                }
+            };
+        }
+
+        function sendMessage() {
+            const input = document.getElementById("message");
+            if (!input.value || !ws) return;
+
+            ws.send(input.value);
+            appendMessage("Tú", input.value);
+            input.value = "";
+        }
+
+        function appendMessage(sender, text) {
+            const messagesDiv = document.getElementById("messages");
+            const p = document.createElement("p");
+            p.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            messagesDiv.appendChild(p);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>
